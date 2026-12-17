@@ -1,2 +1,2 @@
 .osp/
-db.php
+config/db.php
