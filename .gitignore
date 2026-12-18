@@ -1,2 +1,3 @@
 .osp/
 config/db.php
+.vendor/

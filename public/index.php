@@ -1,9 +1,8 @@
-<?php // Единая точка входа в сайт
+<?php
 
-use App\Core\Database;
+require __DIR__ . '/../vendor/autoload.php';
 
-require_once __DIR__ . '/../app/Core/Database.php';
+use App\Controllers\TaskController;
 
-$pdo = Database::getConnection();
-
-echo "База данных через класс Database успешно подключена!";
+$controller = new TaskController();
+$controller->index();
