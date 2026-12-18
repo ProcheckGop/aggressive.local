@@ -13,12 +13,25 @@ class User
         $this->db = Database::getConnection();
     }
 
-    // Получить всех пользователей
-    public function getAll(): array
+    public function findByEmail(string $email): ?array
     {
-        $sql = "select * from users";
-        $stmt = $this->db->query($sql);
-        
-        return $stmt->fetchAll();
+        $stmt = $this->db->prepare("select * from users where email = :email limit 1");
+        $stmt->execute(['email' => $email]);
+        $user = $stmt->fetch();
+
+        return $user ?: null;
+    }
+
+    public function create(string $name, string $email, string $password): int
+    {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = $this->db->prepare("insert into users (name, email, password) values (:name, :email, :password) returning id");
+        $stmt->execute([
+            'name' => $name,
+            'email' => $email,
+            'password' => $hash,
+        ]);
+
+        return (int)$stmt->fetchColumn();
     }
 }

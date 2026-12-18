@@ -13,28 +13,29 @@ class Task
         $this->db = Database::getConnection();
     }
 
-    // Получить задачи вместе с именем пользователем
-    public function getAll(): array
+    // Получить 10 задач конкретного пользователя
+    public function getPaginatedByUser(int $userId, int $limit, int $offset): array
     {
-        $sql = "select tasks.*, users.name as user_name
-                from tasks
-                join users on tasks.user_id = users.id
-                order by tasks.id asc";
-        $stmt = $this->db->query($sql);
+        $sql = "select * from tasks 
+                where user_id = :user_id 
+                order by id ASC 
+                limit :limit offset :offset";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
 
         return $stmt->fetchAll();
     }
 
-    public function getByUserEmail(string $email): array
+    // Посчитать общее количество задач этого пользователя
+    public function countByUser(int $userId): int
     {
-        $sql = "select tasks.*, users.name as user_name
-            from tasks
-            join users on tasks.user_id = users.id
-            where users.email ilike :email
-            order by tasks.id asc";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute(['email' => '%' . $email . '%']);
+        $stmt = $this->db->prepare("select count(*) from tasks where user_id = :user_id");
+        $stmt->execute(['user_id' => $userId]);
 
-        return $stmt->fetchAll();
+        return (int)$stmt->fetchColumn();
     }
 }
