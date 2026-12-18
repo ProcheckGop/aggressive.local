@@ -1,6 +1,7 @@
 <?php
 /** @var array $users */
 /** @var array $tasks */
+/** @var string $searchEmail */
 ?>
 
 <!DOCTYPE html>
@@ -8,7 +9,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tasks</title>
+    <title>ToDoList</title>
 </head>
 <body>
     <table>
@@ -32,6 +33,13 @@
         </tbody>
     </table>
 
+    <form method="GET" action="/">
+        <input type="text" name="search_email" placeholder="Enter email" value="<?= htmlspecialchars($searchEmail) ?>">
+        <button type="submit">Search tasks</button>
+        <?php if ($searchEmail !== ''): ?>
+            <a href="/">Reset</a>
+        <?php endif; ?>
+    </form>
     <table>
         <thead>
             <tr>

@@ -11,9 +11,15 @@ class TaskController
         $userModel = new User();
         $taskModel = new Task();
 
-        // Получаем данные модели
         $users = $userModel->getAll();
-        $tasks = $taskModel->getAll();
+
+        // Получаем email
+        $searchEmail = trim($_GET['search_email'] ?? '');
+        if ($searchEmail !== '') {
+            $tasks = $taskModel->getByUserEmail($searchEmail);
+        } else {
+            $tasks = $taskModel->getAll();
+        }
 
         require __DIR__  . '/../Views/tasks/index.php';
     }

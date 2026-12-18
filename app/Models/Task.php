@@ -24,4 +24,17 @@ class Task
 
         return $stmt->fetchAll();
     }
+
+    public function getByUserEmail(string $email): array
+    {
+        $sql = "select tasks.*, users.name as user_name
+            from tasks
+            join users on tasks.user_id = users.id
+            where users.email ilike :email
+            order by tasks.id asc";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['email' => '%' . $email . '%']);
+
+        return $stmt->fetchAll();
+    }
 }
