@@ -54,4 +54,43 @@ class Task
             'priority' => $priority,
         ]);
     }
+
+    // Получить одну конкретную задачу текущего пользователя
+    public function findByIdAndUser(int $id, int $userId): ?array
+    {
+        $sql = "select * from tasks 
+                where id = :id and user_id = :user_id limit 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'id' => $id,
+            'user_id' => $userId,
+        ]);
+
+        $task = $stmt->fetch();
+
+        return $task ?: null;
+    }
+
+    // Обновить данные задачи
+    public function update(int $id, int $userId, string $title, ?string $description, ?string $deadline, string $priority, bool $isCompleted): void
+    {
+        $sql = "update tasks 
+                set title = :title, 
+                    description = :description, 
+                    deadline = :deadline, 
+                    priority = :priority, 
+                    is_completed = :is_completed 
+                where id = :id and user_id = :user_id";
+                
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':title', $title);
+        $stmt->bindValue(':description', $description !== '' ? $description : null);
+        $stmt->bindValue(':deadline', $deadline !== '' ? $deadline : null);
+        $stmt->bindValue(':priority', $priority);
+        $stmt->bindValue(':is_completed', $isCompleted, PDO::PARAM_BOOL);
+        $stmt->execute();
+    }
 }

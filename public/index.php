@@ -19,5 +19,7 @@ $router->get('/logout', [AuthController::class, 'logout']);
 // Главная страница и действия с задачами
 $router->get('/', [TaskController::class, 'index']);
 $router->post('/tasks/create', [TaskController::class, 'store']);
+$router->get('/tasks/edit', [TaskController::class, 'edit']);
+$router->post('/tasks/update', [TaskController::class, 'update']);
 
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);

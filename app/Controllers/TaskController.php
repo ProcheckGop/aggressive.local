@@ -51,4 +51,51 @@ class TaskController
         header('Location: /');
         exit;   
     }
+
+    public function edit(): void
+    {
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: /login');
+            exit;
+        }
+
+        $userId = (int)$_SESSION['user_id'];
+        $taskId = (int)($_GET['id'] ?? 0);
+
+        $taskModel = new Task();
+        $task = $taskModel->findByIdAndUser($taskId, $userId);
+
+        // Если задача не найдена или принадлежит другому пользователю
+        if (!$task) {
+            header('Location: /');
+            exit;
+        }
+
+        require __DIR__ . '/../Views/tasks/edit.php';
+    }
+
+    public function update(): void
+    {
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: /login');
+            exit;
+        }
+
+        $userId = (int)$_SESSION['user_id'];
+        $taskId = (int)($_POST['id'] ?? 0);
+        $title = trim($_POST['title'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $deadline = trim($_POST['deadline'] ?? '');
+        $priority = $_POST['priority'] ?? 'medium';
+        $isCompleted = isset($_POST['is_completed']);
+
+        $allowedPriorities = ['low', 'medium', 'high'];
+        if ($taskId > 0 && $title !== '' && in_array($priority, $allowedPriorities, true)) {
+            $taskModel = new Task();
+            $taskModel->update($taskId, $userId, $title, $description, $deadline, $priority, $isCompleted);
+        }
+
+        header('Location: /');
+        exit;
+    }
 }

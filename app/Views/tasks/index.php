@@ -60,6 +60,7 @@
                     <th>Priority</th>
                     <th>Deadline</th>
                     <th>Status</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -70,6 +71,7 @@
                         <td><?= $task['priority'] ?></td>
                         <td><?= $task['deadline'] ?></td>
                         <td><?= $task['is_completed'] ?></td>
+                        <td><a href="/tasks/edit?id=<?= $task['id'] ?>">Edit</a></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
