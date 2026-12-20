@@ -21,5 +21,6 @@ $router->get('/', [TaskController::class, 'index']);
 $router->post('/tasks/create', [TaskController::class, 'store']);
 $router->get('/tasks/edit', [TaskController::class, 'edit']);
 $router->post('/tasks/update', [TaskController::class, 'update']);
+$router->post('/tasks/delete', [TaskController::class, 'delete']);
 
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);

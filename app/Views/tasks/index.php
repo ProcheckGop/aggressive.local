@@ -1,4 +1,5 @@
 <?php
+
 /** @var string $userName */
 /** @var array $tasks */
 /** @var int $currentPage */
@@ -8,11 +9,13 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ToDoList</title>
 </head>
+
 <body>
 
     <div>
@@ -71,7 +74,12 @@
                         <td><?= $task['priority'] ?></td>
                         <td><?= $task['deadline'] ?></td>
                         <td><?= $task['is_completed'] ?></td>
-                        <td><a href="/tasks/edit?id=<?= $task['id'] ?>">Edit</a></td>
+                        <td><a href="/tasks/edit?id=<?= $task['id'] ?>">Edit</a>
+                            <form method="POST" action="/tasks/delete" onsubmit="return confirm('Delete this task?')">
+                                <input type="hidden" name="id" value="<?= $task['id'] ?>">
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -91,4 +99,5 @@
     <?php endif; ?>
 
 </body>
+
 </html>

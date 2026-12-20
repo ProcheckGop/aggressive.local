@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controllers;
 
 use App\Models\Task;
@@ -49,7 +50,7 @@ class TaskController
         }
 
         header('Location: /');
-        exit;   
+        exit;
     }
 
     public function edit(): void
@@ -93,6 +94,25 @@ class TaskController
         if ($taskId > 0 && $title !== '' && in_array($priority, $allowedPriorities, true)) {
             $taskModel = new Task();
             $taskModel->update($taskId, $userId, $title, $description, $deadline, $priority, $isCompleted);
+        }
+
+        header('Location: /');
+        exit;
+    }
+
+    public function delete(): void
+    {
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: /login');
+            exit;
+        }
+
+        $userId = (int)$_SESSION['user_id'];
+        $taskId = (int)($_POST['id'] ?? 0);
+
+        if ($taskId > 0) {
+            $taskModel = new Task();
+            $taskModel->delete($taskId, $userId);
         }
 
         header('Location: /');

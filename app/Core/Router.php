@@ -4,7 +4,7 @@ namespace App\Core;
 class Router
 {
     private array $routes = [];
-    
+
     public function get(string $uri, array $action): void
     {
         $this->routes['GET'][$uri] = $action;
@@ -25,7 +25,7 @@ class Router
             echo "404 - Page not found";
             return;
         }
-        
+
         [$controllerClass, $methodName] = $action;
         $controller = new $controllerClass();
         $controller->$methodName();

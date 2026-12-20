@@ -1,12 +1,16 @@
-<?php /** @var ?string $error */ ?>
+<?php
+
+/** @var ?string $error */ ?>
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
 </head>
+
 <body>
     <h2>Log in</h2>
 
@@ -26,4 +30,5 @@
 
     <p>No account? <a href="/register">Register</a></p>
 </body>
+
 </html>

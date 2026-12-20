@@ -4,7 +4,8 @@ namespace App\Core;
 use PDO;
 use PDOException;
 
-class Database{
+class Database
+{
     private static ?PDO $instance = null;
 
     public static function getConnection(): PDO
@@ -19,7 +20,7 @@ class Database{
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 ]);
             } catch (PDOException $e) {
-                die ("Ошибка подключения к БД:" . $e->getMessage());
+                die("Ошибка подключения к БД:" . $e->getMessage());
             }
         }
 

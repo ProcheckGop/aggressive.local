@@ -49,8 +49,8 @@ class Task
         $stmt->execute([
             'user_id' => $userId,
             'title' => $title,
-            'description' => $description,
-            'deadline' => $deadline,
+            'description' => ($description !== '' && $description !== null) ? $description : null,
+            'deadline' => ($deadline !== '' && $deadline !== null) ? $deadline : null,
             'priority' => $priority,
         ]);
     }
@@ -82,7 +82,7 @@ class Task
                     priority = :priority, 
                     is_completed = :is_completed 
                 where id = :id and user_id = :user_id";
-                
+
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
@@ -92,5 +92,18 @@ class Task
         $stmt->bindValue(':priority', $priority);
         $stmt->bindValue(':is_completed', $isCompleted, PDO::PARAM_BOOL);
         $stmt->execute();
+    }
+
+    // Удалить задачу текущего пользователя
+    public function delete(int $id, int $userId): void
+    {
+        $sql = "delete from tasks
+                where id = :id and user_id = :user_id";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'id' => $id,
+            'user_id' => $userId,
+        ]);
     }
 }
