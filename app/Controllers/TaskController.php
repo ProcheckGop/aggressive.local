@@ -27,4 +27,28 @@ class TaskController
 
         require __DIR__ . '/../Views/tasks/index.php';
     }
+
+    public function store(): void
+    {
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: /login');
+            exit;
+        }
+
+        $userId = (int)$_SESSION['user_id'];
+        $title = trim($_POST['title'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $deadline = trim($_POST['deadline'] ?? '');
+        $priority = trim($_POST['priority'] ?? '');
+
+        // Проверяем, что заголовок не пустой и приоритет допустимый
+        $allowedPriorities = ['low', 'medium', 'high'];
+        if ($title !== '' && in_array($priority, $allowedPriorities, true)) {
+            $taskModel = new Task();
+            $taskModel->create($userId, $title, $description, $deadline, $priority);
+        }
+
+        header('Location: /');
+        exit;   
+    }
 }

@@ -18,7 +18,7 @@ class Task
     {
         $sql = "select * from tasks 
                 where user_id = :user_id 
-                order by id ASC 
+                order by id DESC 
                 limit :limit offset :offset";
 
         $stmt = $this->db->prepare($sql);
@@ -37,5 +37,21 @@ class Task
         $stmt->execute(['user_id' => $userId]);
 
         return (int)$stmt->fetchColumn();
+    }
+
+    // Создать новую задачу
+    public function create(int $userId, string $title, ?string $description, ?string $deadline, string $priority): void
+    {
+        $sql = "insert into tasks (user_id, title, description, deadline, priority)
+                values (:user_id, :title, :description, :deadline, :priority)";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            'user_id' => $userId,
+            'title' => $title,
+            'description' => $description,
+            'deadline' => $deadline,
+            'priority' => $priority,
+        ]);
     }
 }

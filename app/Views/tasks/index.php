@@ -21,6 +21,32 @@
     </div>
     <hr>
 
+    <h3>New task</h3>
+    <form method="POST" action="/tasks/create">
+        <div>
+            <input type="text" name="title" placeholder="Task title" required>
+        </div>
+        <div>
+            <textarea name="description" placeholder="Description (optional)"></textarea>
+        </div>
+        <div>
+            <label>Priority:
+                <select name="priority">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </label>
+        </div>
+        <div>
+            <label>Deadline:
+                <input type="datetime-local" name="deadline">
+            </label>
+        </div>
+        <button type="submit">Add task</button>
+    </form>
+    <hr>
+
     <h2>My tasks (in total: <?= $totalTasks ?>)</h2>
 
     <?php if (empty($tasks)): ?>

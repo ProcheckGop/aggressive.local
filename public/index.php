@@ -16,7 +16,8 @@ $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
 $router->get('/logout', [AuthController::class, 'logout']);
 
-// Главная страница с задачами
+// Главная страница и действия с задачами
 $router->get('/', [TaskController::class, 'index']);
+$router->post('/tasks/create', [TaskController::class, 'store']);
 
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);
