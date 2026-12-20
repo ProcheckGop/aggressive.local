@@ -16,6 +16,7 @@ class TaskController
 
         $userId = (int)$_SESSION['user_id'];
         $userName = $_SESSION['user_name'];
+        $userEmail = $_SESSION['user_email'] ?? '';
 
         $taskModel = new Task();
         $limit = 10;

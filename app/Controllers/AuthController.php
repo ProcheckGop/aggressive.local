@@ -31,6 +31,7 @@ class AuthController
         // Запоминаем пользователя в сессии
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_name'] = $user['name'];
+        $_SESSION['user_email'] = $user['email'];
 
         header('Location: /');
         exit;
@@ -66,6 +67,7 @@ class AuthController
         $userId = $userModel->create($name, $email, $password);
         $_SESSION['user_id'] = $userId;
         $_SESSION['user_name'] = $name;
+        $_SESSION['user_email'] = $email;
 
         header('Location: /');
         exit;

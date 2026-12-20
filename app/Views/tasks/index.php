@@ -1,6 +1,7 @@
 <?php
 
 /** @var string $userName */
+/** @var string $userEmail */
 /** @var array $tasks */
 /** @var int $currentPage */
 /** @var int $totalPages */
@@ -14,90 +15,189 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ToDoList</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
 
-    <div>
-        <span>You are logged in as: <strong><?= htmlspecialchars($userName) ?></strong></span>
-        <a href="/logout">Log out</a>
+    <div class="layout">
+
+        <aside class="left-panel">
+            <ul>
+                <li><a href="#">All</a></li>
+                <li><a href="#">Active</a></li>
+                <li><a href="#">Completed</a></li>
+            </ul>
+        </aside>
+
+        <main class="center-panel">
+            <h2>My tasks (in total: <?= $totalTasks ?>)</h2>
+
+            <?php if (empty($tasks)): ?>
+                <p>You don't have any tasks yet.</p>
+            <?php else: ?>
+                <div class="task-list">
+                    <?php foreach ($tasks as $task): ?>
+                        <div class="task-card"
+                            data-id="<?= $task['id'] ?>"
+                            data-title="<?= htmlspecialchars($task['title']) ?>"
+                            data-description="<?= htmlspecialchars($task['description'] ?? '') ?>"
+                            data-priority="<?= htmlspecialchars($task['priority']) ?>"
+                            data-deadline="<?= $task['deadline'] ? date('Y-m-d\TH:i', strtotime($task['deadline'])) : '' ?>"
+                            data-completed="<?= $task['is_completed'] ? '1' : '0' ?>"
+                            onclick="openEditModal(this)">
+                            <div class="task-info">
+                                <span class="task-title"><?= htmlspecialchars($task['title']) ?></span>
+                                <span class="task-deadline">
+                                    <?= $task['deadline'] ? 'Deadline: ' . date('d.m.Y H:i', strtotime($task['deadline'])) : 'No deadline' ?>
+                                </span>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="pagination">
+                    <?php if ($currentPage > 1): ?>
+                        <a href="?page=<?= $currentPage - 1 ?>" class="page-btn">← Previous 10</a>
+                    <?php else: ?>
+                        <span class="page-btn disabled">← Previous 10</span>
+                    <?php endif; ?>
+
+                    <span>Page <strong><?= $currentPage ?></strong> from <strong><?= $totalPages ?></strong></span>
+
+                    <?php if ($currentPage < $totalPages): ?>
+                        <a href="?page=<?= $currentPage + 1 ?>" class="page-btn">The next 10 →</a>
+                    <?php else: ?>
+                        <span class="page-btn disabled">The next 10 →</span>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </main>
+
+        <aside class="right-panel">
+            <div class="settings-wrapper">
+                <button type="button" id="toggleSettingsBtn" class="btn-settings">Settings</button>
+
+                <div id="settingsDropdown" class="settings-dropdown hidden">
+                    <div>
+                        <div class="user-info-name"><?= htmlspecialchars($userName) ?></div>
+                        <div class="user-info-email"><?= htmlspecialchars($userEmail) ?></div>
+                    </div>
+                    <a href="/logout" class="btn-logout">Log out</a>
+                </div>
+            </div>
+        </aside>
+
     </div>
-    <hr>
 
-    <h3>New task</h3>
-    <form method="POST" action="/tasks/create">
-        <div>
-            <input type="text" name="title" placeholder="Task title" required>
+    <div class="new-task-wrapper">
+        <div id="newTaskPopup" class="new-task-popup hidden">
+            <h3>New task</h3>
+            <form method="POST" action="/tasks/create" class="new-task-form">
+                <input type="text" name="title" placeholder="Task title" required>
+                <textarea name="description" placeholder="Description (optional)"></textarea>
+                <label>Priority:
+                    <select name="priority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </label>
+                <label>Deadline:
+                    <input type="datetime-local" name="deadline">
+                </label>
+                <button type="submit" class="btn-add">Add task</button>
+            </form>
         </div>
-        <div>
-            <textarea name="description" placeholder="Description (optional)"></textarea>
+
+        <button type="button" id="toggleTaskPopup" class="btn-open-task">+ Add task</button>
+    </div>
+
+    <div id="editModalOverlay" class="modal-overlay hidden">
+        <div class="edit-modal">
+            <div class="modal-header">
+                <h3>Edit task</h3>
+                <button type="button" id="closeEditModal" class="btn-close-modal">&times;</button>
+            </div>
+
+            <form method="POST" action="/tasks/update" class="new-task-form">
+                <input type="hidden" name="id" id="editTaskId">
+
+                <input type="text" name="title" id="editTaskTitle" placeholder="Task title" required>
+                <textarea name="description" id="editTaskDescription" placeholder="Description (optional)"></textarea>
+
+                <label>Priority:
+                    <select name="priority" id="editTaskPriority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </label>
+
+                <label>Deadline:
+                    <input type="datetime-local" name="deadline" id="editTaskDeadline">
+                </label>
+
+                <label style="flex-direction: row; align-items: center; gap: 8px;">
+                    <input type="checkbox" name="is_completed" id="editTaskCompleted">
+                    Completed
+                </label>
+
+                <div class="edit-actions">
+                    <button type="submit" class="btn-add">Save changes</button>
+                    <button type="submit" form="deleteTaskForm" class="btn-delete-modal" onclick="return confirm('Delete this task?')">Delete</button>
+                </div>
+            </form>
+
+            <!-- Скрытая форма для удаления этой же задачи -->
+            <form id="deleteTaskForm" method="POST" action="/tasks/delete" class="hidden">
+                <input type="hidden" name="id" id="deleteTaskId">
+            </form>
         </div>
-        <div>
-            <label>Priority:
-                <select name="priority">
-                    <option value="low">Low</option>
-                    <option value="medium" selected>Medium</option>
-                    <option value="high">High</option>
-                </select>
-            </label>
-        </div>
-        <div>
-            <label>Deadline:
-                <input type="datetime-local" name="deadline">
-            </label>
-        </div>
-        <button type="submit">Add task</button>
-    </form>
-    <hr>
+    </div>
 
-    <h2>My tasks (in total: <?= $totalTasks ?>)</h2>
+    <script>
+        const toggleBtn = document.getElementById('toggleTaskPopup');
+        const taskPopup = document.getElementById('newTaskPopup');
 
-    <?php if (empty($tasks)): ?>
-        <p>You don't have any tasks yet.</p>
-    <?php else: ?>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Task</th>
-                    <th>Priority</th>
-                    <th>Deadline</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($tasks as $task): ?>
-                    <tr>
-                        <td><?= $task['id'] ?></td>
-                        <td><?= htmlspecialchars($task['title']) ?></td>
-                        <td><?= $task['priority'] ?></td>
-                        <td><?= $task['deadline'] ?></td>
-                        <td><?= $task['is_completed'] ?></td>
-                        <td><a href="/tasks/edit?id=<?= $task['id'] ?>">Edit</a>
-                            <form method="POST" action="/tasks/delete" onsubmit="return confirm('Delete this task?')">
-                                <input type="hidden" name="id" value="<?= $task['id'] ?>">
-                                <button type="submit">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+        toggleBtn.addEventListener('click', () => {
+            taskPopup.classList.toggle('hidden');
+        });
 
-        <div>
-            <?php if ($currentPage > 1): ?>
-                <a href="?page=<?= $currentPage - 1 ?>">Previous 10</a>
-            <?php endif; ?>
+        const settingsBtn = document.getElementById('toggleSettingsBtn');
+        const settingsDropdown = document.getElementById('settingsDropdown');
 
-            <span>Page <?= $currentPage ?> from <?= $totalPages ?></span>
+        settingsBtn.addEventListener('click', () => {
+            settingsDropdown.classList.toggle('hidden');
+        });
 
-            <?php if ($currentPage < $totalPages): ?>
-                <a href="?page=<?= $currentPage + 1 ?>">The next 10</a>
-            <?php endif; ?>
-        </div>
-    <?php endif; ?>
+        const editOverlay = document.getElementById('editModalOverlay');
+        const closeEditBtn = document.getElementById('closeEditModal');
 
+        function openEditModal(card) {
+            const id = card.getAttribute('data-id');
+            document.getElementById('editTaskId').value = id;
+            document.getElementById('deleteTaskId').value = id;
+            document.getElementById('editTaskTitle').value = card.getAttribute('data-title');
+            document.getElementById('editTaskDescription').value = card.getAttribute('data-description');
+            document.getElementById('editTaskPriority').value = card.getAttribute('data-priority');
+            document.getElementById('editTaskDeadline').value = card.getAttribute('data-deadline');
+            document.getElementById('editTaskCompleted').checked = card.getAttribute('data-completed') === '1';
+
+            editOverlay.classList.remove('hidden');
+        }
+
+        closeEditBtn.addEventListener('click', () => {
+            editOverlay.classList.add('hidden');
+        });
+
+        // Закрытие при клике на тёмный фон вокруг окна
+        editOverlay.addEventListener('click', (e) => {
+            if (e.target === editOverlay) {
+                editOverlay.classList.add('hidden');
+            }
+        });
+    </script>
 </body>
 
 </html>
