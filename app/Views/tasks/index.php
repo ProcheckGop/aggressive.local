@@ -30,9 +30,9 @@ $searchQueryPart = $currentSearch !== '' ? '&search=' . urlencode($currentSearch
 
         <aside class="left-panel">
             <ul>
-                <li><a href="/?filter=all<?= $searchQueryPart ?>" data-filter="all" class="filter-link <?= $currentFilter === 'all' ? 'active' : '' ?>">All</a></li>
-                <li><a href="/?filter=active<?= $searchQueryPart ?>" data-filter="active" class="filter-link <?= $currentFilter === 'active' ? 'active' : '' ?>">Active</a></li>
-                <li><a href="/?filter=completed<?= $searchQueryPart ?>" data-filter="completed" class="filter-link <?= $currentFilter === 'completed' ? 'active' : '' ?>">Completed</a></li>
+                <li><a href="/?filter=all<?= $searchQueryPart ?>" data-filter="all" class="filter-link <?= $currentFilter === 'all' ? 'active' : '' ?>">All tasks</a></li>
+                <li><a href="/?filter=active<?= $searchQueryPart ?>" data-filter="active" class="filter-link <?= $currentFilter === 'active' ? 'active' : '' ?>">Active tasks</a></li>
+                <li><a href="/?filter=completed<?= $searchQueryPart ?>" data-filter="completed" class="filter-link <?= $currentFilter === 'completed' ? 'active' : '' ?>">Completed tasks</a></li>
             </ul>
         </aside>
 

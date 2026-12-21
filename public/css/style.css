@@ -192,6 +192,7 @@ body {
     justify-content: space-between;
     width: 100%;
     padding: 4px 2px;
+    gap: 32px;
 }
 
 .icon-btn {
