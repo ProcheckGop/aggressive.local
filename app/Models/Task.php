@@ -13,13 +13,18 @@ class Task
         $this->db = Database::getConnection();
     }
 
-    // Получить 10 задач конкретного пользователя
-    public function getPaginatedByUser(int $userId, int $limit, int $offset): array
+    // Получить 10 задач конкретного пользователя с учётом фильтра
+    public function getPaginatedByUser(int $userId, int $limit, int $offset, string $filter = 'all'): array
     {
-        $sql = "select * from tasks 
-                where user_id = :user_id 
-                order by id DESC 
-                limit :limit offset :offset";
+        $sql = "select * from tasks where user_id = :user_id";
+
+        if ($filter === 'active') {
+            $sql .= " and is_completed = false";
+        } elseif ($filter === 'completed') {
+            $sql .= " and is_completed = true";
+        }
+
+        $sql .= " order by id DESC limit :limit offset :offset";
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
@@ -30,10 +35,18 @@ class Task
         return $stmt->fetchAll();
     }
 
-    // Посчитать общее количество задач этого пользователя
-    public function countByUser(int $userId): int
+    // Посчитать общее количество задач пользователя с учётом фильтра
+    public function countByUser(int $userId, string $filter = 'all'): int
     {
-        $stmt = $this->db->prepare("select count(*) from tasks where user_id = :user_id");
+        $sql = "select count(*) from tasks where user_id = :user_id";
+
+        if ($filter === 'active') {
+            $sql .= " and is_completed = false";
+        } elseif ($filter === 'completed') {
+            $sql .= " and is_completed = true";
+        }
+
+        $stmt = $this->db->prepare($sql);
         $stmt->execute(['user_id' => $userId]);
 
         return (int)$stmt->fetchColumn();

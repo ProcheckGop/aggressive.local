@@ -6,6 +6,7 @@
 /** @var int $currentPage */
 /** @var int $totalPages */
 /** @var int $totalTasks */
+/** @var string $filter */
 ?>
 
 <!DOCTYPE html>
@@ -24,9 +25,9 @@
 
         <aside class="left-panel">
             <ul>
-                <li><a href="#">All</a></li>
-                <li><a href="#">Active</a></li>
-                <li><a href="#">Completed</a></li>
+                <li><a href="/?filter=all" class="<?= ($filter ?? 'all') === 'all' ? 'active' : '' ?>">All</a></li>
+                <li><a href="/?filter=active" class="<?= ($filter ?? 'all') === 'active' ? 'active' : '' ?>">Active</a></li>
+                <li><a href="/?filter=completed" class="<?= ($filter ?? 'all') === 'completed' ? 'active' : '' ?>">Completed</a></li>
             </ul>
         </aside>
 
@@ -86,9 +87,10 @@
                     <?php endforeach; ?>
                 </div>
 
+                <?php $filterParam = ($filter ?? 'all') !== 'all' ? '&filter=' . urlencode($filter) : ''; ?>
                 <div class="pagination">
                     <?php if ($currentPage > 1): ?>
-                        <a href="?page=<?= $currentPage - 1 ?>" class="page-btn">← Previous 10</a>
+                        <a href="?page=<?= $currentPage - 1 ?><?= $filterParam ?>" class="page-btn">← Previous 10</a>
                     <?php else: ?>
                         <span class="page-btn disabled">← Previous 10</span>
                     <?php endif; ?>
@@ -96,7 +98,7 @@
                     <span>Page <strong><?= $currentPage ?></strong> from <strong><?= $totalPages ?></strong></span>
 
                     <?php if ($currentPage < $totalPages): ?>
-                        <a href="?page=<?= $currentPage + 1 ?>" class="page-btn">The next 10 →</a>
+                        <a href="?page=<?= $currentPage + 1 ?><?= $filterParam ?>" class="page-btn">The next 10 →</a>
                     <?php else: ?>
                         <span class="page-btn disabled">The next 10 →</span>
                     <?php endif; ?>
@@ -208,48 +210,48 @@
             </div>
         </div>
 
-    <script>
-        const toggleBtn = document.getElementById('toggleTaskPopup');
-        const taskPopup = document.getElementById('newTaskPopup');
+        <script>
+            const toggleBtn = document.getElementById('toggleTaskPopup');
+            const taskPopup = document.getElementById('newTaskPopup');
 
-        toggleBtn.addEventListener('click', () => {
-            taskPopup.classList.toggle('hidden');
-        });
+            toggleBtn.addEventListener('click', () => {
+                taskPopup.classList.toggle('hidden');
+            });
 
-        const settingsBtn = document.getElementById('toggleSettingsBtn');
-        const settingsDropdown = document.getElementById('settingsDropdown');
+            const settingsBtn = document.getElementById('toggleSettingsBtn');
+            const settingsDropdown = document.getElementById('settingsDropdown');
 
-        settingsBtn.addEventListener('click', () => {
-            settingsDropdown.classList.toggle('hidden');
-        });
+            settingsBtn.addEventListener('click', () => {
+                settingsDropdown.classList.toggle('hidden');
+            });
 
-        const editOverlay = document.getElementById('editModalOverlay');
-        const closeEditBtn = document.getElementById('closeEditModal');
+            const editOverlay = document.getElementById('editModalOverlay');
+            const closeEditBtn = document.getElementById('closeEditModal');
 
-        function openEditModal(card) {
-            const id = card.getAttribute('data-id');
-            document.getElementById('editTaskId').value = id;
-            document.getElementById('deleteTaskId').value = id;
-            document.getElementById('editTaskTitle').value = card.getAttribute('data-title');
-            document.getElementById('editTaskDescription').value = card.getAttribute('data-description');
-            document.getElementById('editTaskPriority').value = card.getAttribute('data-priority');
-            document.getElementById('editTaskDeadline').value = card.getAttribute('data-deadline');
-            document.getElementById('editTaskCompleted').checked = card.getAttribute('data-completed') === '1';
+            function openEditModal(card) {
+                const id = card.getAttribute('data-id');
+                document.getElementById('editTaskId').value = id;
+                document.getElementById('deleteTaskId').value = id;
+                document.getElementById('editTaskTitle').value = card.getAttribute('data-title');
+                document.getElementById('editTaskDescription').value = card.getAttribute('data-description');
+                document.getElementById('editTaskPriority').value = card.getAttribute('data-priority');
+                document.getElementById('editTaskDeadline').value = card.getAttribute('data-deadline');
+                document.getElementById('editTaskCompleted').checked = card.getAttribute('data-completed') === '1';
 
-            editOverlay.classList.remove('hidden');
-        }
-
-        closeEditBtn.addEventListener('click', () => {
-            editOverlay.classList.add('hidden');
-        });
-
-        // Закрытие при клике на тёмный фон вокруг окна
-        editOverlay.addEventListener('click', (e) => {
-            if (e.target === editOverlay) {
-                editOverlay.classList.add('hidden');
+                editOverlay.classList.remove('hidden');
             }
-        });
-    </script>
+
+            closeEditBtn.addEventListener('click', () => {
+                editOverlay.classList.add('hidden');
+            });
+
+            // Закрытие при клике на тёмный фон вокруг окна
+            editOverlay.addEventListener('click', (e) => {
+                if (e.target === editOverlay) {
+                    editOverlay.classList.add('hidden');
+                }
+            });
+        </script>
 </body>
 
 </html>

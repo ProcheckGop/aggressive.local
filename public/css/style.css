@@ -69,7 +69,6 @@ body {
 }
 
 /* Акцентные кнопки под цвет иконок (тёмно-графитовый #1e293b) */
-.left-panel li:first-child a,
 .left-panel a.active,
 .btn-add,
 .page-btn {
@@ -87,7 +86,6 @@ body {
     transition: all 0.18s ease;
 }
 
-.left-panel li:first-child a,
 .left-panel a.active {
     display: block;
     width: 100%;
@@ -97,7 +95,6 @@ body {
     display: inline-block;
 }
 
-.left-panel li:first-child a:hover,
 .left-panel a.active:hover,
 .btn-add:hover,
 .page-btn:hover {
@@ -118,11 +115,60 @@ body {
     flex-direction: column;
 }
 
-.center-panel h2 {
-    font-size: 22px;
-    font-weight: 700;
+/* Визуальная заглушка строки поиска */
+.search-bar-placeholder {
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 8px 14px;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.search-bar-placeholder:focus-within {
+    border-color: #1e293b;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.search-icon-btn {
+    background: none;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.16s ease;
+}
+
+.search-icon-btn img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+}
+
+.search-icon-btn:hover {
+    transform: scale(0.92);
+}
+
+.search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
     color: #0f172a;
-    letter-spacing: -0.01em;
+}
+
+.empty-message {
+    margin-top: 24px;
+    color: #64748b;
+    font-size: 15px;
 }
 
 /* 3. Правая колонка (прозрачная) */
@@ -284,6 +330,7 @@ body {
     grid-template-columns: repeat(2, 1fr);
     gap: 18px;
     margin-top: 20px;
+    margin-bottom: 24px;
 }
 
 .task-card {
@@ -370,6 +417,41 @@ body {
 .task-deadline {
     font-size: 13px;
     color: #64748b;
+}
+
+/* Кнопки редактирования и удаления под дедлайном */
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.task-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.task-action-btn {
+    background: none;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.16s ease;
+}
+
+.task-action-btn img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    display: block;
+}
+
+.task-action-btn:hover {
+    transform: scale(0.9);
 }
 
 /* Закрепленная панель пагинации снизу по центру на одном уровне с фильтрами и кнопкой + */
@@ -517,93 +599,4 @@ body {
 
 .hidden {
     display: none !important;
-}
-
-.search-bar-placeholder {
-    display: flex;
-    align-items: center;
-    background-color: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 14px;
-    padding: 8px 14px;
-    gap: 10px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.search-bar-placeholder:focus-within {
-    border-color: #1e293b;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-}
-.search-icon-btn {
-    background: none;
-    border: none;
-    padding: 2px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.16s ease;
-}
-
-.search-icon-btn img {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    display: block;
-}
-
-.search-icon-btn:hover {
-    transform: scale(0.92);
-}
-
-.search-input {
-    flex: 1;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-family: inherit;
-    font-size: 15px;
-    color: #0f172a;
-}
-
-.empty-message {
-    margin-top: 24px;
-    color: #64748b;
-    font-size: 15px;
-}
-
-/* Кнопки редактирования и удаления под дедлайном */
-.task-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 8px;
-}
-
-.task-actions form {
-    display: inline-flex;
-    margin: 0;
-}
-
-.task-action-btn {
-    background: none;
-    border: none;
-    padding: 2px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.16s ease;
-}
-
-.task-action-btn img {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-    display: block;
-}
-
-.task-action-btn:hover {
-    transform: scale(0.9);
 }

@@ -8,7 +8,6 @@ class TaskController
 {
     public function index(): void
     {
-        // Защита страницы: если не авторизован — отправляем на вход
         if (!isset($_SESSION['user_id'])) {
             header('Location: /login');
             exit;
@@ -18,13 +17,19 @@ class TaskController
         $userName = $_SESSION['user_name'];
         $userEmail = $_SESSION['user_email'] ?? '';
 
+        $allowedFilters = ['all', 'active', 'completed'];
+        $filter = $_GET['filter'] ?? 'all';
+        if (!in_array($filter, $allowedFilters, true)) {
+            $filter = 'all';
+        }
+
         $taskModel = new Task();
         $limit = 10;
         $currentPage = max(1, (int)($_GET['page'] ?? 1));
         $offset = ($currentPage - 1) * $limit;
 
-        $tasks = $taskModel->getPaginatedByUser($userId, $limit, $offset);
-        $totalTasks = $taskModel->countByUser($userId);
+        $tasks = $taskModel->getPaginatedByUser($userId, $limit, $offset, $filter);
+        $totalTasks = $taskModel->countByUser($userId, $filter);
         $totalPages = max(1, (int)ceil($totalTasks / $limit));
 
         require __DIR__ . '/../Views/tasks/index.php';
@@ -97,7 +102,7 @@ class TaskController
             $taskModel->update($taskId, $userId, $title, $description, $deadline, $priority, $isCompleted);
         }
 
-        header('Location: /');
+        header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '/'));
         exit;
     }
 
@@ -116,7 +121,7 @@ class TaskController
             $taskModel->delete($taskId, $userId);
         }
 
-        header('Location: /');
+        header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '/'));
         exit;
     }
 
