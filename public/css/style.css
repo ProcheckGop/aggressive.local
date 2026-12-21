@@ -5,373 +5,189 @@
 }
 
 body {
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: #f3f5f9;
     color: #1e293b;
+    line-height: 1.5;
 }
 
-/* Сетка из 3 колонок */
+/* Основная сетка из 3 колонок на едином фоне */
 .layout {
     display: flex;
     min-height: 100vh;
 }
 
+/* 1. Левая колонка (прозрачная, фильтры опущены вниз) */
 .left-panel {
-    width: 240px;
-    background-color: #e9eef6;
-    padding: 25px 15px;
-    border-right: 1px solid #dbe2ee;
+    width: 250px;
+    background-color: transparent;
+    padding: 24px 18px;
     position: sticky;
     top: 0;
     height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
+/* Карточка с фильтрами внутри левого блока */
 .left-panel ul {
     list-style: none;
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 16px 14px;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 
+/* Светлые кнопки фильтров */
 .left-panel a {
     display: block;
-    padding: 10px 14px;
+    width: 100%;
+    padding: 11px 16px;
     text-decoration: none;
-    color: #334155;
-    border-radius: 8px;
+    color: #1e293b;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
 }
 
 .left-panel a:hover {
-    background-color: #dce4f0;
-}
-
-.center-panel {
-    flex: 1;
-    padding: 30px 100px 30px 40px;
-}
-
-.right-panel {
-    width: 240px;
-    background-color: #ffffff;
-    padding: 25px 20px;
-    border-left: 1px solid #e2e8f0;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-}
-
-/* Список задач с отступами между ними */
-.task-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 16px;
-}
-
-/* Отдельная карточка задачи */
-.task-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #ffffff;
-    padding: 14px 18px;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
-.task-card:hover {
+    background-color: #e2e8f0;
     border-color: #cbd5e1;
+    transform: translateY(-1px);
 }
 
-/* Левая часть карточки: название и дедлайн под ним */
-.task-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.task-title {
-    font-size: 16px;
-    font-weight: 500;
-    color: #0f172a;
-}
-
-.task-deadline {
-    font-size: 13px;
-    color: #64748b;
-}
-
-/* Кнопки Edit и Delete справа */
-.task-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.btn-edit {
+/* Акцентные кнопки под цвет иконок (тёмно-графитовый #1e293b) */
+.left-panel li:first-child a,
+.left-panel a.active,
+.btn-add,
+.page-btn {
+    padding: 11px 18px;
+    background-color: #1e293b;
+    border: 1px solid #1e293b;
+    color: #ffffff;
     text-decoration: none;
-    color: #2563eb;
+    border-radius: 12px;
     font-size: 14px;
     font-weight: 500;
-}
-
-.btn-edit:hover {
-    text-decoration: underline;
-}
-
-.btn-delete {
-    padding: 5px 12px;
-    background-color: #fee2e2;
-    color: #dc2626;
-    border: none;
-    border-radius: 6px;
+    text-align: center;
     cursor: pointer;
-    font-size: 13px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+    transition: all 0.18s ease;
 }
 
-.btn-delete:hover {
-    background-color: #fecaca;
-}
-
-/* Отступ для пагинации */
-.pagination {
-    margin-top: 20px;
-    display: flex;
-    gap: 15px;
-    align-items: center;
-    font-size: 14px;
-    color: #475569;
-}
-
-/* Плавающий блок добавления задачи в правом нижнем углу */
-.pagination {
-    position: sticky;
-    bottom: 16px;
-    margin-top: 24px;
-    padding: 12px 20px;
-    background-color: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 14px;
-    color: #475569;
-    z-index: 10;
+.left-panel li:first-child a,
+.left-panel a.active {
+    display: block;
+    width: 100%;
 }
 
 .page-btn {
-    padding: 7px 14px;
-    background-color: #2563eb;
-    color: #ffffff;
-    text-decoration: none;
-    border-radius: 6px;
-    font-weight: 500;
-    font-size: 13px;
+    display: inline-block;
 }
 
+.left-panel li:first-child a:hover,
+.left-panel a.active:hover,
+.btn-add:hover,
 .page-btn:hover {
-    background-color: #1d4ed8;
+    background-color: #0f172a;
+    border-color: #0f172a;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
 }
 
-.page-btn.disabled {
-    background-color: #e2e8f0;
-    color: #94a3b8;
-    pointer-events: none;
+/* 2. Центральная колонка */
+.center-panel {
+    flex: 1;
+    padding: 32px 48px;
+    max-width: 960px;
+    margin: 0 auto;
 }
 
-.new-task-box h3 {
-    font-size: 16px;
-    margin-bottom: 12px;
+.center-panel h2 {
+    font-size: 22px;
+    font-weight: 700;
     color: #0f172a;
+    letter-spacing: -0.01em;
 }
 
-.new-task-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.new-task-form input[type="text"],
-.new-task-form textarea,
-.new-task-form select,
-.new-task-form input[type="datetime-local"] {
-    width: 100%;
-    padding: 8px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: 14px;
-}
-
-.new-task-form textarea {
-    resize: vertical;
-    min-height: 60px;
-}
-
-.new-task-form label {
-    font-size: 13px;
-    color: #475569;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.btn-add {
-    padding: 9px 14px;
-    background-color: #2563eb;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.btn-add:hover {
-    background-color: #1d4ed8;
-}
-
-/* Контейнер в правом нижнем углу */
-.new-task-wrapper {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 12px;
-    z-index: 30;
-}
-
-/* Всплывающее окно создания задачи (по умолчанию скрыто) */
-.new-task-popup {
-    width: 300px;
-    background-color: #ffffff;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #cbd5e1;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-}
-
-.new-task-popup h3 {
-    font-size: 16px;
-    margin-bottom: 12px;
-    color: #0f172a;
-}
-
-.new-task-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.new-task-form input[type="text"],
-.new-task-form textarea,
-.new-task-form select,
-.new-task-form input[type="datetime-local"] {
-    width: 100%;
-    padding: 8px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: 14px;
-}
-
-.new-task-form textarea {
-    resize: vertical;
-    min-height: 60px;
-}
-
-.new-task-form label {
-    font-size: 13px;
-    color: #475569;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-/* Кнопка открытия окна в правом нижнем углу */
-.btn-open-task {
-    padding: 12px 20px;
-    background-color: #2563eb;
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-}
-
-.btn-open-task:hover {
-    background-color: #1d4ed8;
-}
-
-.btn-add {
-    padding: 9px 14px;
-    background-color: #2563eb;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.btn-add:hover {
-    background-color: #1d4ed8;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* Выравнивание кнопки настроек в правой панели */
+/* 3. Правая колонка (прозрачная) */
 .right-panel {
-    align-items: flex-end;
+    width: 250px;
+    background-color: transparent;
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
 }
 
+/* Верхняя полоса иконок в правом блоке */
+.top-icons-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 4px 2px;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform 0.16s ease;
+}
+
+.icon-btn img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    display: block;
+}
+
+.icon-btn:hover {
+    transform: scale(0.9);
+}
+
+/* Выпадающее меню настроек пользователя */
 .settings-wrapper {
     position: relative;
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
 }
 
-.btn-settings {
-    padding: 9px 14px;
-    background-color: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #334155;
-    cursor: pointer;
-}
-
-.btn-settings:hover {
-    background-color: #e2e8f0;
-}
-
-/* Выпадающее меню пользователя */
 .settings-dropdown {
-    margin-top: 8px;
-    width: 100%;
+    position: absolute;
+    top: 46px;
+    right: 0;
+    width: 220px;
     background-color: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 14px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
+    z-index: 40;
 }
 
 .user-info-name {
@@ -389,72 +205,280 @@ body {
 .btn-logout {
     display: block;
     text-align: center;
-    padding: 8px 12px;
+    padding: 10px 14px;
     background-color: #fee2e2;
+    border: 1px solid #fecaca;
     color: #dc2626;
     text-decoration: none;
-    border-radius: 6px;
+    border-radius: 12px;
     font-size: 14px;
     font-weight: 500;
+    transition: all 0.18s ease;
 }
 
 .btn-logout:hover {
     background-color: #fecaca;
+    transform: translateY(-1px);
 }
 
-/* Карточка задачи теперь кликабельна */
-.task-card {
+/* Кнопка-иконка и всплывающее окно добавления задачи (внизу по центру правой панели) */
+.new-task-wrapper {
+    position: fixed;
+    right: 125px;
+    bottom: 24px;
+    transform: translateX(50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 30;
+}
+
+.new-task-popup {
+    position: absolute;
+    bottom: 84px;
+    right: -75px;
+    width: 285px;
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+    z-index: 30;
+}
+
+.new-task-popup h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #0f172a;
+}
+
+.btn-open-task-icon {
+    background: none;
+    border: none;
+    padding: 4px;
     cursor: pointer;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.16s ease;
+}
+
+.btn-open-task-icon img {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    display: block;
+}
+
+.btn-open-task-icon:hover {
+    transform: scale(0.9);
+}
+
+/* Список карточек задач */
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.task-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #ffffff;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    cursor: pointer;
+    transition: all 0.16s ease;
 }
 
 .task-card:hover {
     border-color: #94a3b8;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    transform: translateY(-1px);
 }
 
-/* Затемнённый фон под окном редактирования */
+/* Левая часть карточки: кружок + текст рядом */
+.task-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Кружок статуса */
+.circle-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #94a3b8;
+    background-color: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.circle-btn:hover {
+    border-color: #1e293b;
+    background-color: #f1f5f9;
+}
+
+/* Выполненный кружок */
+.circle-btn.checked {
+    background-color: #1e293b;
+    border-color: #1e293b;
+}
+
+.circle-btn.checked::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-bottom: 2px;
+}
+
+.task-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.task-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+.task-title.completed {
+    text-decoration: line-through;
+    color: #94a3b8;
+}
+
+.task-deadline {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* Закрепленная панель пагинации снизу по центру */
+.pagination {
+    position: sticky;
+    bottom: 18px;
+    margin-top: 24px;
+    padding: 12px 20px;
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(6px);
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #475569;
+    z-index: 10;
+}
+
+.page-btn.disabled {
+    background-color: #e2e8f0;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    box-shadow: none;
+    pointer-events: none;
+}
+
+/* Общие стили форм (добавление и редактирование) */
+.new-task-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.new-task-form input[type="text"],
+.new-task-form textarea,
+.new-task-form select,
+.new-task-form input[type="datetime-local"] {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.new-task-form input[type="text"]:focus,
+.new-task-form textarea:focus,
+.new-task-form select:focus,
+.new-task-form input[type="datetime-local"]:focus {
+    border-color: #1e293b;
+}
+
+.new-task-form textarea {
+    resize: vertical;
+    min-height: 64px;
+}
+
+.new-task-form label {
+    font-size: 13px;
+    color: #475569;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Модальное окно редактирования и удаления */
 .modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(15, 23, 42, 0.4);
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 50;
 }
 
-/* Само окно редактирования */
 .edit-modal {
-    width: 380px;
+    width: 390px;
     background-color: #ffffff;
     padding: 24px;
-    border-radius: 12px;
+    border-radius: 16px;
     border: 1px solid #cbd5e1;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
 }
 
 .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 
 .modal-header h3 {
     font-size: 18px;
+    font-weight: 600;
     color: #0f172a;
 }
 
 .btn-close-modal {
     background: none;
     border: none;
-    font-size: 20px;
+    font-size: 22px;
     color: #64748b;
     cursor: pointer;
+    line-height: 1;
 }
 
 .btn-close-modal:hover {
@@ -469,17 +493,23 @@ body {
 }
 
 .btn-delete-modal {
-    padding: 9px 14px;
+    padding: 11px 16px;
     background-color: #fee2e2;
+    border: 1px solid #fecaca;
     color: #dc2626;
-    border: none;
-    border-radius: 6px;
+    border-radius: 12px;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    transition: all 0.18s ease;
 }
 
 .btn-delete-modal:hover {
     background-color: #fecaca;
+    transform: translateY(-1px);
 }
 
+.hidden {
+    display: none !important;
+}

@@ -119,4 +119,24 @@ class TaskController
         header('Location: /');
         exit;
     }
+
+    public function toggle(): void
+    {
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: /login');
+            exit;
+        }
+
+        $userId = (int)$_SESSION['user_id'];
+        $taskId = (int)($_POST['id'] ?? 0);
+
+        if ($taskId > 0) {
+            $taskModel = new Task();
+            $taskModel->toggleComplete($taskId, $userId);
+        }
+
+        // Возвращаем на ту же страницу, откуда нажали кружок
+        header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '/'));
+        exit;
+    }
 }

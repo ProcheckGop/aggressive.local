@@ -106,4 +106,15 @@ class Task
             'user_id' => $userId,
         ]);
     }
+
+    // Переключить статус выполнения задачи (true <-> false)
+    public function toggleComplete(int $id, int $userId): void
+    {
+        $stmt = $this->db->prepare("update tasks set is_completed = not is_completed where id = :id and user_id = :user_id");
+        $stmt->execute([
+            'id'      => $id,
+            'user_id' => $userId,
+        ]);
+    }
+
 }
