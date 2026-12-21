@@ -31,10 +31,16 @@
         </aside>
 
         <main class="center-panel">
-            <h2>My tasks (in total: <?= $totalTasks ?>)</h2>
+            <!-- Визуальная заглушка строки поиска вместо заголовка -->
+            <div class="search-bar-placeholder">
+                <button type="button" class="search-icon-btn" title="Search">
+                    <img src="/img/Search.png" alt="Search">
+                </button>
+                <input type="text" class="search-input" placeholder="Search tasks...">
+            </div>
 
             <?php if (empty($tasks)): ?>
-                <p>You don't have any tasks yet.</p>
+                <p class="empty-message">You don't have any tasks yet.</p>
             <?php else: ?>
                 <div class="task-list">
                     <?php foreach ($tasks as $task): ?>
@@ -44,11 +50,10 @@
                             data-description="<?= htmlspecialchars($task['description'] ?? '') ?>"
                             data-priority="<?= htmlspecialchars($task['priority']) ?>"
                             data-deadline="<?= $task['deadline'] ? date('Y-m-d\TH:i', strtotime($task['deadline'])) : '' ?>"
-                            data-completed="<?= $task['is_completed'] ? '1' : '0' ?>"
-                            onclick="openEditModal(this)">
+                            data-completed="<?= $task['is_completed'] ? '1' : '0' ?>">
 
                             <div class="task-left">
-                                <form method="POST" action="/tasks/toggle" onclick="event.stopPropagation()">
+                                <form method="POST" action="/tasks/toggle">
                                     <input type="hidden" name="id" value="<?= $task['id'] ?>">
                                     <button type="submit" class="circle-btn <?= $task['is_completed'] ? 'checked' : '' ?>" title="Toggle status"></button>
                                 </form>
@@ -60,6 +65,20 @@
                                     <span class="task-deadline">
                                         <?= $task['deadline'] ? 'Deadline: ' . date('d.m.Y H:i', strtotime($task['deadline'])) : 'No deadline' ?>
                                     </span>
+
+                                    <!-- Кнопки редактирования и удаления под дедлайном -->
+                                    <div class="task-actions">
+                                        <button type="button" class="task-action-btn" title="Edit task" onclick="openEditModal(this.closest('.task-card'))">
+                                            <img src="/img/EditTask.png" alt="Edit">
+                                        </button>
+
+                                        <form method="POST" action="/tasks/delete" onsubmit="return confirm('Delete this task?')">
+                                            <input type="hidden" name="id" value="<?= $task['id'] ?>">
+                                            <button type="submit" class="task-action-btn" title="Delete task">
+                                                <img src="/img/DeleteTask.png" alt="Delete">
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
 
@@ -86,113 +105,108 @@
         </main>
 
         <aside class="right-panel">
-        <div class="settings-wrapper">
-            <div class="top-icons-bar">
-                <!-- 1. Поиск (заглушка) -->
-                <button type="button" class="icon-btn" title="Поиск">
-                    <img src="/img/Search.png" alt="Search">
-                </button>
+            <div class="settings-wrapper">
+                <div class="top-icons-bar">
+                    <!-- 1. Уведомления (заглушка) -->
+                    <button type="button" class="icon-btn" title="Уведомления">
+                        <img src="/img/Notification.png" alt="Notifications">
+                    </button>
 
-                <!-- 2. Уведомления (заглушка) -->
-                <button type="button" class="icon-btn" title="Уведомления">
-                    <img src="/img/Notification.png" alt="Notifications">
-                </button>
+                    <!-- 2. Настройки (открывает меню с данными) -->
+                    <button type="button" id="toggleSettingsBtn" class="icon-btn" title="Настройки">
+                        <img src="/img/Settings.png" alt="Settings">
+                    </button>
 
-                <!-- 3. Настройки (открывает меню с данными) -->
-                <button type="button" id="toggleSettingsBtn" class="icon-btn" title="Настройки">
-                    <img src="/img/Settings.png" alt="Settings">
-                </button>
+                    <!-- 3. Пользователь (заглушка) -->
+                    <button type="button" class="icon-btn" title="Профиль">
+                        <img src="/img/Profile.png" alt="Profile">
+                    </button>
 
-                <!-- 4. Пользователь (заглушка) -->
-                <button type="button" class="icon-btn" title="Профиль">
-                    <img src="/img/Profile.png" alt="Profile">
-                </button>
-
-                <!-- 5. Выход -->
-                <a href="/logout" class="icon-btn" title="Выйти из аккаунта">
-                    <img src="/img/Logout.png" alt="Logout">
-                </a>
-            </div>
-
-            <!-- Выпадающее окно настроек -->
-            <div id="settingsDropdown" class="settings-dropdown hidden">
-                <div>
-                    <div class="user-info-name"><?= htmlspecialchars($userName) ?></div>
-                    <div class="user-info-email"><?= htmlspecialchars($userEmail) ?></div>
+                    <!-- 4. Выход -->
+                    <a href="/logout" class="icon-btn" title="Выйти из аккаунта">
+                        <img src="/img/Logout.png" alt="Logout">
+                    </a>
                 </div>
-                <a href="/logout" class="btn-logout">Log out</a>
-            </div>
-        </div>
 
-        <!-- Кнопка-иконка и всплывающее окно добавления задачи -->
-        <div class="new-task-wrapper">
-            <div id="newTaskPopup" class="new-task-popup hidden">
-                <h3>New task</h3>
-                <form method="POST" action="/tasks/create" class="new-task-form">
-                    <input type="text" name="title" placeholder="Task title" required>
-                    <textarea name="description" placeholder="Description (optional)"></textarea>
+                <!-- Выпадающее окно настроек -->
+                <div id="settingsDropdown" class="settings-dropdown hidden">
+                    <div>
+                        <div class="user-info-name"><?= htmlspecialchars($userName) ?></div>
+                        <div class="user-info-email"><?= htmlspecialchars($userEmail) ?></div>
+                    </div>
+                    <a href="/logout" class="btn-logout">Log out</a>
+                </div>
+            </div>
+
+            <!-- Кнопка-иконка и всплывающее окно добавления задачи -->
+            <div class="new-task-wrapper">
+                <div id="newTaskPopup" class="new-task-popup hidden">
+                    <h3>New task</h3>
+                    <form method="POST" action="/tasks/create" class="new-task-form">
+                        <input type="text" name="title" placeholder="Task title" required>
+                        <textarea name="description" placeholder="Description (optional)"></textarea>
+                        <label>Priority:
+                            <select name="priority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </label>
+                        <label>Deadline:
+                            <input type="datetime-local" name="deadline">
+                        </label>
+                        <button type="submit" class="btn-add">Add task</button>
+                    </form>
+                </div>
+
+                <button type="button" id="toggleTaskPopup" class="btn-open-task-icon" title="Добавить задачу">
+                    <img src="/img/AddTask.png" alt="Add task">
+                </button>
+            </div>
+        </aside>
+
+        <div id="editModalOverlay" class="modal-overlay hidden">
+            <div class="edit-modal">
+                <div class="modal-header">
+                    <h3>Edit task</h3>
+                    <button type="button" id="closeEditModal" class="btn-close-modal">&times;</button>
+                </div>
+
+                <form method="POST" action="/tasks/update" class="new-task-form">
+                    <input type="hidden" name="id" id="editTaskId">
+
+                    <input type="text" name="title" id="editTaskTitle" placeholder="Task title" required>
+                    <textarea name="description" id="editTaskDescription" placeholder="Description (optional)"></textarea>
+
                     <label>Priority:
-                        <select name="priority">
+                        <select name="priority" id="editTaskPriority">
                             <option value="low">Low</option>
-                            <option value="medium" selected>Medium</option>
+                            <option value="medium">Medium</option>
                             <option value="high">High</option>
                         </select>
                     </label>
+
                     <label>Deadline:
-                        <input type="datetime-local" name="deadline">
+                        <input type="datetime-local" name="deadline" id="editTaskDeadline">
                     </label>
-                    <button type="submit" class="btn-add">Add task</button>
+
+                    <label style="flex-direction: row; align-items: center; gap: 8px;">
+                        <input type="checkbox" name="is_completed" id="editTaskCompleted">
+                        Completed
+                    </label>
+
+                    <div class="edit-actions">
+                        <button type="submit" class="btn-add">Save changes</button>
+                        <button type="submit" form="deleteTaskForm" class="btn-delete-modal" onclick="return confirm('Delete this task?')">Delete</button>
+                    </div>
+                </form>
+
+                <!-- Скрытая форма для удаления этой же задачи -->
+                <form id="deleteTaskForm" method="POST" action="/tasks/delete" class="hidden">
+                    <input type="hidden" name="id" id="deleteTaskId">
                 </form>
             </div>
-
-            <button type="button" id="toggleTaskPopup" class="btn-open-task-icon" title="Добавить задачу">
-                <img src="/img/AddTask.png" alt="Add task">
-            </button>
         </div>
-    </aside>
-
-    <div id="editModalOverlay" class="modal-overlay hidden">
-        <div class="edit-modal">
-            <div class="modal-header">
-                <h3>Edit task</h3>
-                <button type="button" id="closeEditModal" class="btn-close-modal">&times;</button>
-            </div>
-
-            <form method="POST" action="/tasks/update" class="new-task-form">
-                <input type="hidden" name="id" id="editTaskId">
-
-                <input type="text" name="title" id="editTaskTitle" placeholder="Task title" required>
-                <textarea name="description" id="editTaskDescription" placeholder="Description (optional)"></textarea>
-
-                <label>Priority:
-                    <select name="priority" id="editTaskPriority">
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                    </select>
-                </label>
-
-                <label>Deadline:
-                    <input type="datetime-local" name="deadline" id="editTaskDeadline">
-                </label>
-
-                <label style="flex-direction: row; align-items: center; gap: 8px;">
-                    <input type="checkbox" name="is_completed" id="editTaskCompleted">
-                    Completed
-                </label>
-
-                <div class="edit-actions">
-                    <button type="submit" class="btn-add">Save changes</button>
-                    <button type="submit" form="deleteTaskForm" class="btn-delete-modal" onclick="return confirm('Delete this task?')">Delete</button>
-                </div>
-            </form>
-
-            <!-- Скрытая форма для удаления этой же задачи -->
-            <form id="deleteTaskForm" method="POST" action="/tasks/delete" class="hidden">
-                <input type="hidden" name="id" id="deleteTaskId">
-            </form>
-        </div>
-    </div>
 
     <script>
         const toggleBtn = document.getElementById('toggleTaskPopup');
