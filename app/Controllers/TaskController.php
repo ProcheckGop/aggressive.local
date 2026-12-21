@@ -6,7 +6,7 @@ use App\Models\Task;
 
 class TaskController
 {
-    public function index(): void
+        public function index(): void
     {
         if (!isset($_SESSION['user_id'])) {
             header('Location: /login');
@@ -23,17 +23,20 @@ class TaskController
             $filter = 'all';
         }
 
+        $search = trim($_GET['search'] ?? '');
+
         $taskModel = new Task();
         $limit = 10;
         $currentPage = max(1, (int)($_GET['page'] ?? 1));
         $offset = ($currentPage - 1) * $limit;
 
-        $tasks = $taskModel->getPaginatedByUser($userId, $limit, $offset, $filter);
-        $totalTasks = $taskModel->countByUser($userId, $filter);
+        $tasks = $taskModel->getPaginatedByUser($userId, $limit, $offset, $filter, $search);
+        $totalTasks = $taskModel->countByUser($userId, $filter, $search);
         $totalPages = max(1, (int)ceil($totalTasks / $limit));
 
         require __DIR__ . '/../Views/tasks/index.php';
     }
+
 
     public function store(): void
     {

@@ -13,10 +13,11 @@ class Task
         $this->db = Database::getConnection();
     }
 
-    // Получить 10 задач конкретного пользователя с учётом фильтра
-    public function getPaginatedByUser(int $userId, int $limit, int $offset, string $filter = 'all'): array
+    // Получить 10 задач конкретного пользователя с учётом статуса и поиска (с опечатками)
+    public function getPaginatedByUser(int $userId, int $limit, int $offset, string $filter = 'all', string $search = ''): array
     {
-        $sql = "select * from tasks where user_id = :user_id";
+        $sql = "select * from tasks 
+                where user_id = :user_id";
 
         if ($filter === 'active') {
             $sql .= " and is_completed = false";
@@ -24,10 +25,23 @@ class Task
             $sql .= " and is_completed = true";
         }
 
-        $sql .= " order by id DESC limit :limit offset :offset";
+        if ($search !== '') {
+            $sql .= " and (title ilike :search_like or (length(:search_raw) >= 3 and word_similarity(lower(:search_raw), lower(title)) >= 0.45))";
+            $sql .= " order by (title ilike :search_like) desc, word_similarity(lower(:search_raw), lower(title)) desc, id desc";
+        } else {
+            $sql .= " order by id desc";
+        }
+
+        $sql .= " limit :limit offset :offset";
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+
+        if ($search !== '') {
+            $stmt->bindValue(':search_like', '%' . $search . '%', PDO::PARAM_STR);
+            $stmt->bindValue(':search_raw', $search, PDO::PARAM_STR);
+        }
+
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
@@ -35,8 +49,8 @@ class Task
         return $stmt->fetchAll();
     }
 
-    // Посчитать общее количество задач пользователя с учётом фильтра
-    public function countByUser(int $userId, string $filter = 'all'): int
+    // Посчитать общее количество задач пользователя с учётом статуса и поиска
+    public function countByUser(int $userId, string $filter = 'all', string $search = ''): int
     {
         $sql = "select count(*) from tasks where user_id = :user_id";
 
@@ -46,8 +60,19 @@ class Task
             $sql .= " and is_completed = true";
         }
 
+        if ($search !== '') {
+            $sql .= " and (title ilike :search_like or (length(:search_raw) >= 3 and word_similarity(lower(:search_raw), lower(title)) >= 0.45))";
+        }
+
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['user_id' => $userId]);
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+
+        if ($search !== '') {
+            $stmt->bindValue(':search_like', '%' . $search . '%', PDO::PARAM_STR);
+            $stmt->bindValue(':search_raw', $search, PDO::PARAM_STR);
+        }
+
+        $stmt->execute();
 
         return (int)$stmt->fetchColumn();
     }

@@ -7,6 +7,11 @@
 /** @var int $totalPages */
 /** @var int $totalTasks */
 /** @var string $filter */
+/** @var string $search */
+
+$currentFilter = $filter ?? 'all';
+$currentSearch = $search ?? '';
+$searchQueryPart = $currentSearch !== '' ? '&search=' . urlencode($currentSearch) : '';
 ?>
 
 <!DOCTYPE html>
@@ -25,85 +30,102 @@
 
         <aside class="left-panel">
             <ul>
-                <li><a href="/?filter=all" class="<?= ($filter ?? 'all') === 'all' ? 'active' : '' ?>">All</a></li>
-                <li><a href="/?filter=active" class="<?= ($filter ?? 'all') === 'active' ? 'active' : '' ?>">Active</a></li>
-                <li><a href="/?filter=completed" class="<?= ($filter ?? 'all') === 'completed' ? 'active' : '' ?>">Completed</a></li>
+                <li><a href="/?filter=all<?= $searchQueryPart ?>" data-filter="all" class="filter-link <?= $currentFilter === 'all' ? 'active' : '' ?>">All</a></li>
+                <li><a href="/?filter=active<?= $searchQueryPart ?>" data-filter="active" class="filter-link <?= $currentFilter === 'active' ? 'active' : '' ?>">Active</a></li>
+                <li><a href="/?filter=completed<?= $searchQueryPart ?>" data-filter="completed" class="filter-link <?= $currentFilter === 'completed' ? 'active' : '' ?>">Completed</a></li>
             </ul>
         </aside>
 
         <main class="center-panel">
-            <!-- Визуальная заглушка строки поиска вместо заголовка -->
-            <div class="search-bar-placeholder">
-                <button type="button" class="search-icon-btn" title="Search">
+            <!-- Строка живого поиска -->
+            <form method="GET" action="/" class="search-bar-placeholder" id="searchForm">
+                <input type="hidden" name="filter" id="searchFilterInput" value="<?= htmlspecialchars($currentFilter) ?>">
+                <button type="submit" class="search-icon-btn" title="Search">
                     <img src="/img/Search.png" alt="Search">
                 </button>
-                <input type="text" class="search-input" placeholder="Search tasks...">
-            </div>
+                <input type="text" name="search" id="searchInput" class="search-input" placeholder="Search tasks..." autocomplete="off" value="<?= htmlspecialchars($currentSearch) ?>">
+                <button type="button" id="clearSearchBtn" class="search-clear-btn <?= $currentSearch === '' ? 'hidden' : '' ?>" title="Clear search">
+                    <img src="/img/ReloadFilter.png" alt="Clear search">
+                </button>
+            </form>
 
-            <?php if (empty($tasks)): ?>
-                <p class="empty-message">You don't have any tasks yet.</p>
-            <?php else: ?>
-                <div class="task-list">
-                    <?php foreach ($tasks as $task): ?>
-                        <div class="task-card"
-                            data-id="<?= $task['id'] ?>"
-                            data-title="<?= htmlspecialchars($task['title']) ?>"
-                            data-description="<?= htmlspecialchars($task['description'] ?? '') ?>"
-                            data-priority="<?= htmlspecialchars($task['priority']) ?>"
-                            data-deadline="<?= $task['deadline'] ? date('Y-m-d\TH:i', strtotime($task['deadline'])) : '' ?>"
-                            data-completed="<?= $task['is_completed'] ? '1' : '0' ?>">
+            <!-- Контейнер результатов (обновляется при вводе символов) -->
+            <div id="tasksContainer" class="tasks-container">
+                <?php if (empty($tasks)): ?>
+                    <p class="empty-message">
+                        <?= $currentSearch !== '' ? 'No tasks found for your search.' : "You don't have any tasks yet." ?>
+                    </p>
+                <?php else: ?>
+                    <div class="task-list">
+                        <?php foreach ($tasks as $task): ?>
+                            <div class="task-card"
+                                data-id="<?= $task['id'] ?>"
+                                data-title="<?= htmlspecialchars($task['title']) ?>"
+                                data-description="<?= htmlspecialchars($task['description'] ?? '') ?>"
+                                data-priority="<?= htmlspecialchars($task['priority']) ?>"
+                                data-deadline="<?= $task['deadline'] ? date('Y-m-d\TH:i', strtotime($task['deadline'])) : '' ?>"
+                                data-completed="<?= $task['is_completed'] ? '1' : '0' ?>">
 
-                            <div class="task-left">
-                                <form method="POST" action="/tasks/toggle">
-                                    <input type="hidden" name="id" value="<?= $task['id'] ?>">
-                                    <button type="submit" class="circle-btn <?= $task['is_completed'] ? 'checked' : '' ?>" title="Toggle status"></button>
-                                </form>
+                                <div class="task-left">
+                                    <form method="POST" action="/tasks/toggle">
+                                        <input type="hidden" name="id" value="<?= $task['id'] ?>">
+                                        <button type="submit" class="circle-btn <?= $task['is_completed'] ? 'checked' : '' ?>" title="Toggle status"></button>
+                                    </form>
 
-                                <div class="task-info">
-                                    <span class="task-title <?= $task['is_completed'] ? 'completed' : '' ?>">
-                                        <?= htmlspecialchars($task['title']) ?>
-                                    </span>
-                                    <span class="task-deadline">
-                                        <?= $task['deadline'] ? 'Deadline: ' . date('d.m.Y H:i', strtotime($task['deadline'])) : 'No deadline' ?>
-                                    </span>
+                                    <div class="task-info">
+                                        <span class="task-title <?= $task['is_completed'] ? 'completed' : '' ?>">
+                                            <?= htmlspecialchars($task['title']) ?>
+                                        </span>
+                                        <span class="task-deadline">
+                                            <?= $task['deadline'] ? 'Deadline: ' . date('d.m.Y H:i', strtotime($task['deadline'])) : 'No deadline' ?>
+                                        </span>
 
-                                    <!-- Кнопки редактирования и удаления под дедлайном -->
-                                    <div class="task-actions">
-                                        <button type="button" class="task-action-btn" title="Edit task" onclick="openEditModal(this.closest('.task-card'))">
-                                            <img src="/img/EditTask.png" alt="Edit">
-                                        </button>
-
-                                        <form method="POST" action="/tasks/delete" onsubmit="return confirm('Delete this task?')">
-                                            <input type="hidden" name="id" value="<?= $task['id'] ?>">
-                                            <button type="submit" class="task-action-btn" title="Delete task">
-                                                <img src="/img/DeleteTask.png" alt="Delete">
+                                        <!-- Кнопки редактирования и удаления под дедлайном -->
+                                        <div class="task-actions">
+                                            <button type="button" class="task-action-btn" title="Edit task" onclick="openEditModal(this.closest('.task-card'))">
+                                                <img src="/img/EditTask.png" alt="Edit">
                                             </button>
-                                        </form>
+
+                                            <form method="POST" action="/tasks/delete" onsubmit="return confirm('Delete this task?')">
+                                                <input type="hidden" name="id" value="<?= $task['id'] ?>">
+                                                <button type="submit" class="task-action-btn" title="Delete task">
+                                                    <img src="/img/DeleteTask.png" alt="Delete">
+                                                </button>
+                                            </form>
+                                        </div>
                                     </div>
                                 </div>
+
                             </div>
+                        <?php endforeach; ?>
+                    </div>
 
-                        </div>
-                    <?php endforeach; ?>
-                </div>
+                    <?php
+                    $paginationParams = '';
+                    if ($currentFilter !== 'all') {
+                        $paginationParams .= '&filter=' . urlencode($currentFilter);
+                    }
+                    if ($currentSearch !== '') {
+                        $paginationParams .= '&search=' . urlencode($currentSearch);
+                    }
+                    ?>
+                    <div class="pagination">
+                        <?php if ($currentPage > 1): ?>
+                            <a href="?page=<?= $currentPage - 1 ?><?= $paginationParams ?>" class="page-btn">← Previous 10</a>
+                        <?php else: ?>
+                            <span class="page-btn disabled">← Previous 10</span>
+                        <?php endif; ?>
 
-                <?php $filterParam = ($filter ?? 'all') !== 'all' ? '&filter=' . urlencode($filter) : ''; ?>
-                <div class="pagination">
-                    <?php if ($currentPage > 1): ?>
-                        <a href="?page=<?= $currentPage - 1 ?><?= $filterParam ?>" class="page-btn">← Previous 10</a>
-                    <?php else: ?>
-                        <span class="page-btn disabled">← Previous 10</span>
-                    <?php endif; ?>
+                        <span>Page <strong><?= $currentPage ?></strong> from <strong><?= $totalPages ?></strong></span>
 
-                    <span>Page <strong><?= $currentPage ?></strong> from <strong><?= $totalPages ?></strong></span>
-
-                    <?php if ($currentPage < $totalPages): ?>
-                        <a href="?page=<?= $currentPage + 1 ?><?= $filterParam ?>" class="page-btn">The next 10 →</a>
-                    <?php else: ?>
-                        <span class="page-btn disabled">The next 10 →</span>
-                    <?php endif; ?>
-                </div>
-            <?php endif; ?>
+                        <?php if ($currentPage < $totalPages): ?>
+                            <a href="?page=<?= $currentPage + 1 ?><?= $paginationParams ?>" class="page-btn">The next 10 →</a>
+                        <?php else: ?>
+                            <span class="page-btn disabled">The next 10 →</span>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
         </main>
 
         <aside class="right-panel">
@@ -209,49 +231,125 @@
                 </form>
             </div>
         </div>
+    </div>
 
-        <script>
-            const toggleBtn = document.getElementById('toggleTaskPopup');
-            const taskPopup = document.getElementById('newTaskPopup');
+    <script>
+        const toggleBtn = document.getElementById('toggleTaskPopup');
+        const taskPopup = document.getElementById('newTaskPopup');
 
-            toggleBtn.addEventListener('click', () => {
-                taskPopup.classList.toggle('hidden');
+        toggleBtn.addEventListener('click', () => {
+            taskPopup.classList.toggle('hidden');
+        });
+
+        const settingsBtn = document.getElementById('toggleSettingsBtn');
+        const settingsDropdown = document.getElementById('settingsDropdown');
+
+        settingsBtn.addEventListener('click', () => {
+            settingsDropdown.classList.toggle('hidden');
+        });
+
+        const editOverlay = document.getElementById('editModalOverlay');
+        const closeEditBtn = document.getElementById('closeEditModal');
+
+        function openEditModal(card) {
+            const id = card.getAttribute('data-id');
+            document.getElementById('editTaskId').value = id;
+            document.getElementById('deleteTaskId').value = id;
+            document.getElementById('editTaskTitle').value = card.getAttribute('data-title');
+            document.getElementById('editTaskDescription').value = card.getAttribute('data-description');
+            document.getElementById('editTaskPriority').value = card.getAttribute('data-priority');
+            document.getElementById('editTaskDeadline').value = card.getAttribute('data-deadline');
+            document.getElementById('editTaskCompleted').checked = card.getAttribute('data-completed') === '1';
+
+            editOverlay.classList.remove('hidden');
+        }
+
+        closeEditBtn.addEventListener('click', () => {
+            editOverlay.classList.add('hidden');
+        });
+
+        // Закрытие при клике на тёмный фон вокруг окна
+        editOverlay.addEventListener('click', (e) => {
+            if (e.target === editOverlay) {
+                editOverlay.classList.add('hidden');
+            }
+        });
+
+        // Живой поиск по мере ввода символов с сохранением фильтра статуса
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const searchFilterInput = document.getElementById('searchFilterInput');
+        const tasksContainer = document.getElementById('tasksContainer');
+        const filterLinks = document.querySelectorAll('.filter-link');
+
+        let searchAbortController = null;
+
+        function updateFilterLinks(searchValue) {
+            const encodedSearch = encodeURIComponent(searchValue.trim());
+            filterLinks.forEach(link => {
+                const filterType = link.getAttribute('data-filter');
+                link.href = encodedSearch ?
+                    `/?filter=${filterType}&search=${encodedSearch}` :
+                    `/?filter=${filterType}`;
             });
+        }
 
-            const settingsBtn = document.getElementById('toggleSettingsBtn');
-            const settingsDropdown = document.getElementById('settingsDropdown');
+        async function performLiveSearch(query) {
+            const trimmed = query.trim();
+            const activeFilter = searchFilterInput.value || 'all';
 
-            settingsBtn.addEventListener('click', () => {
-                settingsDropdown.classList.toggle('hidden');
-            });
-
-            const editOverlay = document.getElementById('editModalOverlay');
-            const closeEditBtn = document.getElementById('closeEditModal');
-
-            function openEditModal(card) {
-                const id = card.getAttribute('data-id');
-                document.getElementById('editTaskId').value = id;
-                document.getElementById('deleteTaskId').value = id;
-                document.getElementById('editTaskTitle').value = card.getAttribute('data-title');
-                document.getElementById('editTaskDescription').value = card.getAttribute('data-description');
-                document.getElementById('editTaskPriority').value = card.getAttribute('data-priority');
-                document.getElementById('editTaskDeadline').value = card.getAttribute('data-deadline');
-                document.getElementById('editTaskCompleted').checked = card.getAttribute('data-completed') === '1';
-
-                editOverlay.classList.remove('hidden');
+            if (query.length > 0) {
+                clearSearchBtn.classList.remove('hidden');
+            } else {
+                clearSearchBtn.classList.add('hidden');
             }
 
-            closeEditBtn.addEventListener('click', () => {
-                editOverlay.classList.add('hidden');
-            });
+            updateFilterLinks(trimmed);
 
-            // Закрытие при клике на тёмный фон вокруг окна
-            editOverlay.addEventListener('click', (e) => {
-                if (e.target === editOverlay) {
-                    editOverlay.classList.add('hidden');
+            const params = new URLSearchParams();
+            if (activeFilter !== 'all') {
+                params.set('filter', activeFilter);
+            }
+            if (trimmed !== '') {
+                params.set('search', trimmed);
+            }
+
+            const newUrl = params.toString() ? `/?${params.toString()}` : '/';
+            window.history.replaceState({}, '', newUrl);
+
+            if (searchAbortController) {
+                searchAbortController.abort();
+            }
+            searchAbortController = new AbortController();
+
+            try {
+                const response = await fetch(newUrl, {
+                    signal: searchAbortController.signal
+                });
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newContainer = doc.getElementById('tasksContainer');
+                if (newContainer) {
+                    tasksContainer.innerHTML = newContainer.innerHTML;
                 }
-            });
-        </script>
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error(err);
+                }
+            }
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            performLiveSearch(e.target.value);
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            performLiveSearch('');
+            searchInput.focus();
+        });
+    </script>
 </body>
 
 </html>
