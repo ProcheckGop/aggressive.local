@@ -185,6 +185,7 @@ $searchQueryPart = $currentSearch !== '' ? '&search=' . urlencode($currentSearch
                 </div>
 
                 <button type="button" id="toggleTaskPopup" class="btn-open-task-icon" title="Добавить задачу">
+                    <span>Add task</span>
                     <img src="/img/AddTask.png" alt="Add task">
                 </button>
             </div>
